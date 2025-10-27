@@ -33,6 +33,7 @@ public class TowerManager : MonoBehaviour
     private void LoadTower()
     {
         var savedCubes = _saveManager.LoadTowerState(_config);
+        if (savedCubes == null) return;
         foreach (var (sprite, position) in savedCubes)
         {
             var cubeObj = new GameObject("Cube", typeof(RectTransform), typeof(UnityEngine.UI.Image), typeof(UI.DragHandler));
@@ -52,8 +53,10 @@ public class TowerManager : MonoBehaviour
 
     public bool TryRemoveCubeFromTower(RectTransform cube, Vector2 dropPosition)
     {
+
         if (_towerStack.Count == 0) return false;
-        
+
+
         Vector3 worldPos = Camera.main.ScreenToWorldPoint(new Vector3(dropPosition.x, dropPosition.y, Camera.main.nearClipPlane));
         Vector2 localPos = holeArea.InverseTransformPoint(worldPos);
         
@@ -69,7 +72,7 @@ public class TowerManager : MonoBehaviour
         bool isInHoleArea = dropPosition.x >= screenMin.x && dropPosition.x <= screenMax.x && dropPosition.y >= screenMin.y && dropPosition.y <= screenMax.y;
         
         if (!isInHoleArea) return false;
-        
+
         int cubeIndex = _towerStack.IndexOf(cube);
         if (cubeIndex == -1) return false;
         
@@ -92,21 +95,39 @@ public class TowerManager : MonoBehaviour
         return true;
     }
 
-    public void PlaceCube(RectTransform originalCube, Vector2 dropPosition)
+    public void RemoveCubeFromStack(RectTransform cube)
+    {
+        if (_towerStack.Contains(cube))
+            _towerStack.Remove(cube);
+    }
+
+
+
+    public void PlaceCube(RectTransform originalCube, Vector2 dropPosition, bool value)
     {
         if (originalCube == null) return;
+        RectTransform cube = null;
 
-        GameObject cubeObject = Instantiate(originalCube.gameObject, this.transform);
-        cubeObject.GetComponent<DragHandler>().Initialize(this, true);
-        RectTransform cube = cubeObject.GetComponent<RectTransform>();
+        if (!value)
+        {
+            GameObject cubeObject = Instantiate(originalCube.gameObject, this.transform);
+            cubeObject.GetComponent<DragHandler>().Initialize(this, true);
+             cube = cubeObject.GetComponent<RectTransform>();
 
-        cube.GetComponent<RectTransform>().localScale = Vector3.one;
-        cube.GetComponent<RectTransform>().anchoredPosition = Vector2.zero;
-        cube.GetComponent<RectTransform>().pivot = new Vector2(0.5f, 0.5f);
-        cube.GetComponent<RectTransform>().anchorMin = new Vector2(0.5f, 0.5f);
-        cube.GetComponent<RectTransform>().anchorMax = new Vector2(0.5f, 0.5f);
+            cube.GetComponent<RectTransform>().localScale = Vector3.one;
+            cube.GetComponent<RectTransform>().anchoredPosition = Vector2.zero;
+            cube.GetComponent<RectTransform>().pivot = new Vector2(0.5f, 0.5f);
+            cube.GetComponent<RectTransform>().anchorMin = new Vector2(0.5f, 0.5f);
+            cube.GetComponent<RectTransform>().anchorMax = new Vector2(0.5f, 0.5f);
+        }
+        else
+        {
+             cube = originalCube.GetComponent<RectTransform>();
+            cube.SetParent(transform);
+        }
 
-        Vector3[] corners = new Vector3[4];
+
+            Vector3[] corners = new Vector3[4];
         towerArea.GetWorldCorners(corners);
 
         Vector3 worldMin = corners[0];

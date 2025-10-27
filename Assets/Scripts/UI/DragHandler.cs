@@ -51,6 +51,7 @@ namespace UI
                     out localPoint);
 
                 _rectTransform.GetComponent<RectTransform>().anchoredPosition = localPoint;
+
             }
             else
             {
@@ -84,7 +85,7 @@ namespace UI
             
             if (_rectTransform != null)
             {
-                _towerManager.PlaceCube(_rectTransform, worldPosition);
+                _towerManager.PlaceCube(_rectTransform, worldPosition, createdFromTowerManager);
             }
             
             Destroy(_dragPreview);
